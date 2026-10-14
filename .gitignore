@@ -1,0 +1,24 @@
+# Notebook state
+.ipynb_checkpoints/
+.virtual_documents/
+*.nbconvert.ipynb
+nohup.out
+
+# Regenerated from the BISTRO runs: aggregated tables and figure files
+aggregate/output/
+figures/output/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Per-site environment files (keep them local; only the template is shared)
+env.*.sh
+!env.example.sh
+
+# Editors and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
