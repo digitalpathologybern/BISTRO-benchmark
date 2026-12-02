@@ -1,0 +1,22 @@
+run,regions,caveat
+Xenium-Colon-300,pathologist,
+Xenium-BreastCancer-300-S1R1,pathologist,
+Xenium-BreastCancer-5K,pathologist,
+Xenium-CervicalCancer-5K,pathologist,
+Xenium-OvarianCancer-5K,pathologist,30.5 percent of the cells lie outside the annotated regions
+CosMx-Colon-18k-12,pathologist,the region codes have no legend on disk: the region diagnostics are computed but not drawn
+CosMx-NormalPancreas-18k,computational,the region labels are BANKSY clusters: continuity and agreement between layers only
+MERFISH-Brain-1K,computational,the region labels are BANKSY clusters: continuity and agreement between layers only
+MERFISH-ColonCancer-500-P1,computational,the region labels are BANKSY clusters: continuity and agreement between layers only
+MERFISH-LiverCancer-500-P1,computational,the region labels are BANKSY clusters: continuity and agreement between layers only
+MERFISH-LungCancer-500-P1,computational,the region labels are BANKSY clusters: continuity and agreement between layers only
+CosMx-LiverNormal-1k,computational,the region labels are vendor-computed niches: continuity and agreement between layers only
+CosMx-LiverCancer-1k,computational,the region labels are vendor-computed niches: continuity and agreement between layers only
+CosMx-PrefrontalCortex-6k,computational,the region labels are vendor-computed niches: continuity and agreement between layers only
+CosMx-Colon-18k-11,pathologist,the region codes have no legend on disk: the region diagnostics are computed but not drawn
+CosMx-Colon-18k-21,pathologist,the region codes have no legend on disk: the region diagnostics are computed but not drawn
+CosMx-Colon-18k-22,pathologist,the region codes have no legend on disk: the region diagnostics are computed but not drawn
+CosMx-Colon-18k-23,pathologist,the region codes have no legend on disk: the region diagnostics are computed but not drawn
+CosMx-Colon-18k-24,pathologist,the region codes have no legend on disk: the region diagnostics are computed but not drawn
+Xenium-BreastCancer-300-S1R2,pathologist,
+Xenium-BreastCancer-300-S2,pathologist,

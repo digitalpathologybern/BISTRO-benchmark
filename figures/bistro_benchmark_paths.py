@@ -1,7 +1,6 @@
 """Configuration shared by the figure notebooks of BISTRO-benchmark.
 
-Every notebook except figure1.ipynb (a note) runs this module in its
-configuration cell. It resolves the roots the notebooks read from and write
+Every notebook imports this module in its configuration cell. It resolves the roots the notebooks read from and write
 to, and the list of benchmark runs, so that no absolute path and no run name
 is written into the notebooks themselves.
 
@@ -18,17 +17,21 @@ source it):
                              notebooks that draw raw data read it, and the
                              defaults of BISTRO_SCRNASEQ_STATS_DIR and
                              BISTRO_LEGACY_PICKLE_DIR derive from it
+    BISTRO_HE_ANNOTATION_DIR folder, under BISTRO_DATA_ROOT, of the pathologist
+                             annotations of the Xenium slides (GeoJSON files),
+                             read by the notebooks and by supp_figure_pairs.py
+                             (default: HE_Annotations)
     BISTRO_TABLES_DIR        aggregated tables written by aggregate/aggregate_runs.py
                              (default: <repo>/aggregate/output)
     BISTRO_FIGURES_DIR       where the notebooks write figure files
                              (default: <repo>/figures/output)
     BISTRO_SIM_OUTPUT_ROOT   BISTRO runs on the simulated datasets
-    BISTRO_SIM_CHECKPOINT_DIR  legacy per simulation pickles of the batch effect model
+    BISTRO_SIM_CHECKPOINT_DIR  per simulation pickles of the batch effect model
     BISTRO_SIM_ZARR_ROOT     the simulated datasets (zarr archives)
     BISTRO_SCRNASEQ_STATS_DIR  per dataset scRNA-seq (single-cell RNA
                              sequencing) mean and variance statistics
-                             (default: <data root>/Simulations/parameterbank-sc)
-    BISTRO_LEGACY_PICKLE_DIR legacy per slide pickles of the batch effect model
+                             (default: <data root>/scRNAseq-comparison/2026-11-11)
+    BISTRO_LEGACY_PICKLE_DIR per slide pickles of the batch effect model
                              (default: <data root>/Figures-data/figure2V0)
     BISTRO_TMA_RUN, BISTRO_TMA_ZARR, BISTRO_TMA_HE_PROPS, BISTRO_TMA_CLINICAL
                              the in-house CRC TMA (colorectal cancer tissue
@@ -59,7 +62,7 @@ SIM_OUTPUT_ROOT = os.environ.get("BISTRO_SIM_OUTPUT_ROOT", "/path/to/simulations
 SIM_CHECKPOINT_DIR = os.environ.get("BISTRO_SIM_CHECKPOINT_DIR", "/path/to/simulations/checkpoints")
 SIM_ZARR_ROOT = os.environ.get("BISTRO_SIM_ZARR_ROOT", "/path/to/Simulations")
 SCRNASEQ_STATS_DIR = os.environ.get("BISTRO_SCRNASEQ_STATS_DIR",
-                                    os.path.join(DATA_ROOT, "Simulations", "parameterbank-sc"))
+                                    os.path.join(DATA_ROOT, "scRNAseq-comparison", "2026-11-11"))
 LEGACY_PICKLE_DIR = os.environ.get("BISTRO_LEGACY_PICKLE_DIR",
                                    os.path.join(DATA_ROOT, "Figures-data", "figure2V0"))
 
@@ -154,7 +157,7 @@ def describe():
         ("simulation pickles (SIM_CHECKPOINT_DIR)", SIM_CHECKPOINT_DIR),
         ("simulation archives (SIM_ZARR_ROOT)", SIM_ZARR_ROOT),
         ("scRNA-seq statistics (SCRNASEQ_STATS_DIR)", SCRNASEQ_STATS_DIR),
-        ("legacy pickles (LEGACY_PICKLE_DIR)", LEGACY_PICKLE_DIR),
+        ("slide pickles (LEGACY_PICKLE_DIR)", LEGACY_PICKLE_DIR),
     ]
     width = max(len(k) for k, _ in rows)
     for key, value in rows:

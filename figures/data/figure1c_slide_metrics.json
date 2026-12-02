@@ -1,0 +1,113 @@
+{
+  "summary_version": 1,
+  "definition": "Per-cell sums and positive gene counts recomputed from X, excluding all annotated control features. Before: tables/table. After: tables/filtered. No inherited obs QC metrics are used.",
+  "source_table_sha256": "ec94f05c0f85b1dc5b96883b688f8da9a03314da6d0a41005c2eab3064aff260",
+  "summary_sha256": "96640ccd89ce52f35c0da3420c60907a022acd192a6c45b03bf260a1d70edcb1",
+  "slides": [
+    {
+      "run": "CosMx-Colon-18k-11",
+      "archive": "CosMx-Colon-18k/11/Colon_11_filtered.zarr",
+      "signature": "2291bb3bf294dfb94e8f6e120ab58c2a822bd37abb15679d6cfd23b6ca229937"
+    },
+    {
+      "run": "CosMx-Colon-18k-12",
+      "archive": "CosMx-Colon-18k/12/Colon_12_filtered.zarr",
+      "signature": "4880193a8a41eb2601d86c6ad8499f9701d240e077769fe8ae113dd5414bd9c7"
+    },
+    {
+      "run": "CosMx-Colon-18k-21",
+      "archive": "CosMx-Colon-18k/21/Colon_21_filtered.zarr",
+      "signature": "64f18b6f1f2ca3493e4fbdf8cfc721c4232068b985de7b14ce7105dcd3719e5b"
+    },
+    {
+      "run": "CosMx-Colon-18k-22",
+      "archive": "CosMx-Colon-18k/22/Colon_22_filtered.zarr",
+      "signature": "38939a7eaf6ef012b40af6f652195e37e8f8110f4ace02eb1528d287d0705ce5"
+    },
+    {
+      "run": "CosMx-Colon-18k-23",
+      "archive": "CosMx-Colon-18k/23/Colon_23_filtered.zarr",
+      "signature": "17492b1cb95e0430d66c5dfac2dd1ca6b8876dfac770eb27ee583b1d7a48fe78"
+    },
+    {
+      "run": "CosMx-Colon-18k-24",
+      "archive": "CosMx-Colon-18k/24/Colon_24_filtered.zarr",
+      "signature": "8c503b15a93bf21d70280682f0eabb1ee1d0772701f91764e8e4aff503dc0c4f"
+    },
+    {
+      "run": "CosMx-LiverCancer-1k",
+      "archive": "CosMx-Liver-1k/LiverCancerFiles/LiverCancer_filtered.zarr",
+      "signature": "3e4604149b45ba1c4f8c1b8b8937e7c57863e686bad911acfc1451fa2b49c062"
+    },
+    {
+      "run": "CosMx-LiverNormal-1k",
+      "archive": "CosMx-Liver-1k/NormalLiverFiles/NormalLiver_filtered.zarr",
+      "signature": "9baa15c175f0536281380404ab461416c448ca2741c40527a574fc9a6ba4b9bd"
+    },
+    {
+      "run": "CosMx-NormalPancreas-18k",
+      "archive": "CosMx-Pancreas-18k/Pancreas-CosMx-WTx-FlatFiles/Pancreas_filtered.zarr",
+      "signature": "7a5c8c6b9a18ac27d9672f29d5f0140005102ff954bd66df51dadab8004a22c3"
+    },
+    {
+      "run": "CosMx-PrefrontalCortex-6k",
+      "archive": "CosMx-PrefrontalCortex-6k/PrefrontalCortex_filtered_.zarr",
+      "signature": "1fbde5fada942d4df88855fd96f7e11b6029b2f59f6d64c9131557b314b37b5c"
+    },
+    {
+      "run": "MERFISH-Brain-1K",
+      "archive": "MERFISH-Brain-1K/Brain-1K_filtered.zarr",
+      "signature": "e1a2559ed168c4e6940f32cc5b877cc3f3b374b7484ee056500f489db366134a"
+    },
+    {
+      "run": "MERFISH-ColonCancer-500-P1",
+      "archive": "MERFISH-ColonCancer-500-P1/ColonCancer-500-P1_filtered.zarr",
+      "signature": "75baa878d095d34fad5b071faa8ddb8645ea8680d51e571cb66e47a86feff4f5"
+    },
+    {
+      "run": "MERFISH-LiverCancer-500-P1",
+      "archive": "MERFISH-LiverCancer-500-P1/LiverCancer-500-P1_filtered.zarr",
+      "signature": "9cbf4a43ab463894ab61108d8e098b4615281e5d8080843ee805338470bf9f22"
+    },
+    {
+      "run": "MERFISH-LungCancer-500-P1",
+      "archive": "MERFISH-LungCancer-500-P1/LungCancer-500-P1_filtered.zarr",
+      "signature": "0f7aefcda59c14457c36f9b2510b39373a2b73b1b582cfee5a5709f0a7d11097"
+    },
+    {
+      "run": "Xenium-BreastCancer-300-S1R1",
+      "archive": "Xenium-BreastCancer-300/Xenium_S1R1/BreastCancerS1R1_filtered.zarr",
+      "signature": "1e414f10b2cf498161f82dfdd919aa78402cb9a28f2458aee77af6feb8b932b0"
+    },
+    {
+      "run": "Xenium-BreastCancer-300-S1R2",
+      "archive": "Xenium-BreastCancer-300/Xenium_S1R2/BreastCancerS1R2_filtered.zarr",
+      "signature": "2970ecace0f571ba8c8a7779705ae58874d7ed22b6f140ae606813f472dd7999"
+    },
+    {
+      "run": "Xenium-BreastCancer-300-S2",
+      "archive": "Xenium-BreastCancer-300/Xenium_S2/BreastCancerS2_filtered.zarr",
+      "signature": "2b6d1e26da887b33e56cca462f2016caaea4916700f57cad7e063c0a9791465d"
+    },
+    {
+      "run": "Xenium-BreastCancer-5K",
+      "archive": "Xenium-BreastCancer-5K/BreastCancer_filtered.zarr",
+      "signature": "ca2cfcd8f29002020ff9f2a4ffcaba03894b8311de7689131f0df4bc93a3b45d"
+    },
+    {
+      "run": "Xenium-Colon-300",
+      "archive": "Xenium-Colon-300/HealthyColon_filtered.zarr",
+      "signature": "456d9edf82bce75719050d280db0d91de9b05e5204dca3d03646fd367e2ee95e"
+    },
+    {
+      "run": "Xenium-OvarianCancer-5K",
+      "archive": "Xenium-OvarianCancer-5K/OvarianCancer_filtered.zarr",
+      "signature": "d8c5a00732d2e7ef4284b66e37f1a0a16354341d9b3cd7fb74cfef0d4cf0a1eb"
+    },
+    {
+      "run": "Xenium-CervicalCancer-5K",
+      "archive": "Xenium-CervicalCancer-5K/CervicalCancer_filtered.zarr",
+      "signature": "46bcb3907e7a8c87e8c616f819466d87205bc272e1c91ff437a23372e91fe5e3"
+    }
+  ]
+}

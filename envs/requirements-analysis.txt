@@ -1,0 +1,39 @@
+# ============================================================================
+# BISTRO-benchmark: Python packages of the analyses beyond BISTRO's environment
+# ----------------------------------------------------------------------------
+# The aggregation, the reference builder and most analyses run in the Python
+# environment of BISTRO (envs/requirements-lock.txt and envs/python_packages.csv
+# of the BISTRO repository). The packages below are imported only by analyses
+# of this repository and are not part of that environment's lock; they are
+# listed with the dependencies they bring that the lock does not hold, at the
+# versions of the environment the analyses ran in (Python 3.11.8, the
+# environment that envs/python_packages.csv of BISTRO records).
+#
+#     pylibCZIrw   figures/supp_figure_pairs.py (hematoxylin and eosin scans of the CosMx
+#                  colon slides), figures/figure_supplementary.ipynb (raw-image cells)
+#     rasterio     experiments/fov_signals/cell_intensity.py
+#     openpyxl     experiments/custom_genes/custom_genes.py
+#     squidpy      application/tma_composition.py
+#
+# Install after BISTRO's lock, in the same environment:
+#     pip install --no-deps -r envs/requirements-analysis.txt
+# pyreadr or rdata are optional (compute_cost/subsample_zarr.py reads the
+# reference genes without them when a text list is given); pytest runs the tests.
+# ============================================================================
+affine==2.4.0
+click-plugins==1.1.1
+cligj==0.7.2
+docrep==0.3.2
+et-xmlfile==1.1.0
+inflect==7.3.0
+matplotlib-scalebar==0.8.1
+more-itertools==10.3.0
+omnipath==1.0.8
+openpyxl==3.1.1
+pylibCZIrw==6.0.1
+rasterio==1.3.9
+snuggs==1.4.7
+squidpy==1.5.0
+typeguard==4.3.0
+validators==0.28.3
+xmltodict==1.0.4

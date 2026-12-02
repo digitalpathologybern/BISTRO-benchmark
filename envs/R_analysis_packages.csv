@@ -1,0 +1,5 @@
+package,version,used_by,environment
+glmmTMB,1.1.10,application/tma_glmm.R,R 4.4.2 (module R/4.4.2-gfbf-2024a) with module R-bundle-CRAN/2024.11-foss-2024a
+TMB,1.9.15,application/tma_glmm.R (through glmmTMB),R 4.4.2 (module R/4.4.2-gfbf-2024a) with module R-bundle-CRAN/2024.11-foss-2024a
+data.table,1.16.2,application/tma_glmm.R,R 4.4.2 (module R/4.4.2-gfbf-2024a) with module R-bundle-CRAN/2024.11-foss-2024a
+jsonlite,1.8.9,application/tma_glmm.R,R 4.4.2 (module R/4.4.2-gfbf-2024a) with module R-bundle-CRAN/2024.11-foss-2024a

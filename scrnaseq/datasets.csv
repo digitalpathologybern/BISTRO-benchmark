@@ -1,0 +1,25 @@
+dataset,name,version,path,organism
+lamanno-brain-2016_human-embryo,lamanno-brain-2016,2023-12-17,human-embryo,Homo sapiens
+lamanno-brain-2016_human-es,lamanno-brain-2016,2023-12-17,human-es,Homo sapiens
+lamanno-brain-2016_human-ips,lamanno-brain-2016,2023-12-17,human-ips,Homo sapiens
+bunis-hspc-2021_NA,bunis-hspc-2021,2023-12-21,NA,Homo sapiens
+bacher-tcell-2020_NA,bacher-tcell-2020,2023-12-21,NA,Homo sapiens
+zhao-immune-2020_NA,zhao-immune-2020,2023-12-22,NA,Homo sapiens
+baron-pancreas-2016_human,baron-pancreas-2016,2023-12-14,human,Homo sapiens
+zilionis-lung-2019_human,zilionis-lung-2019,2023-12-20,human,Homo sapiens
+ledergor-myeloma-2018_NA,ledergor-myeloma-2018,2023-12-20,NA,Homo sapiens
+he-organs-2020_bladder,he-organs-2020,2023-12-21,bladder,Homo sapiens
+he-organs-2020_blood,he-organs-2020,2023-12-21,blood,Homo sapiens
+he-organs-2020_common_bile_duct,he-organs-2020,2023-12-21,common_bile_duct,Homo sapiens
+he-organs-2020_esophagus,he-organs-2020,2023-12-21,esophagus,Homo sapiens
+he-organs-2020_heart,he-organs-2020,2023-12-21,heart,Homo sapiens
+he-organs-2020_liver,he-organs-2020,2023-12-21,liver,Homo sapiens
+he-organs-2020_lymph_node,he-organs-2020,2023-12-21,lymph_node,Homo sapiens
+he-organs-2020_marrow,he-organs-2020,2023-12-21,marrow,Homo sapiens
+he-organs-2020_muscle,he-organs-2020,2023-12-21,muscle,Homo sapiens
+he-organs-2020_rectum,he-organs-2020,2023-12-21,rectum,Homo sapiens
+he-organs-2020_skin,he-organs-2020,2023-12-21,skin,Homo sapiens
+he-organs-2020_small_intestine,he-organs-2020,2023-12-21,small_intestine,Homo sapiens
+he-organs-2020_spleen,he-organs-2020,2023-12-21,spleen,Homo sapiens
+he-organs-2020_stomach,he-organs-2020,2023-12-21,stomach,Homo sapiens
+he-organs-2020_trachea,he-organs-2020,2023-12-21,trachea,Homo sapiens

@@ -1,0 +1,5 @@
+# only the two table files are kept in the repository; the other outputs name site paths
+*
+!.gitignore
+!supp_table_cohort_design.csv
+!supp_table_cohort_design.tex

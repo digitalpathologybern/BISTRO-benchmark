@@ -1,0 +1,3 @@
+# The checksums in figure1c_slide_metrics.json are taken over the bytes of the two tables:
+# no line-end conversion at checkout or commit
+*.csv -text

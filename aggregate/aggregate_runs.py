@@ -13,8 +13,11 @@ pc1_mean_correlation, binned_cv and pc1_loading_similarity) and
 annotation_agreement_mean is the mean of the per-run matrices;
 pc1_mean_correlation and binned_cv repeat the notebooks' recipes for
 quantities the pipeline also writes (pc1_correlation.csv, identical;
-transformation_summary.csv binned_cv, within 0.006). The recipes are
-documented in README.md next to this script.
+transformation_summary.csv binned_cv, within 0.006 in the tables of the
+manuscript; genes with equal means keep the order of numpy's default sort,
+which can differ between processors, so a rerun elsewhere can move a value by
+up to about 0.015). The recipes are documented in README.md next to this
+script.
 
 Usage
 -----
@@ -195,10 +198,41 @@ def binned_cv(mean_vals, var_vals, n_bins=20):
 
 
 def linregress_or_nan(x, y):
-    if len(x) < 3 or np.std(y) == 0 or np.std(x) == 0:
+    """Ordinary least squares over the finite pairs, as the pipeline's drift regression
+    does; NaN when fewer than three remain or one of the two has no spread (a layer
+    without intercepts, such as a constant-sum layer, gives NaN)."""
+    x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+    m = np.isfinite(x) & np.isfinite(y)
+    if m.sum() < 3 or np.std(y[m]) == 0 or np.std(x[m]) == 0:
         return dict(slope=np.nan, intercept=np.nan, r=np.nan, p=np.nan, se=np.nan)
-    res = sp_stats.linregress(x, y)
+    res = sp_stats.linregress(x[m], y[m])
     return dict(slope=res.slope, intercept=res.intercept, r=res.rvalue, p=res.pvalue, se=res.stderr)
+
+
+# Columns of the pipeline's batch-effect summary copied into fov_drift.csv as pipeline_<column>.
+# The columns of the second line belong to the stage with layer classes (response_class); a
+# summary that lacks them is aggregated without them.
+PIPELINE_COLUMNS = (
+    "layer", "delta_bic", "lrt_pvalue", "var_random_intercept_reml", "drift_slope", "drift_slope_se",
+    "drift_pearson_r", "drift_pearson_p", "drift_axis", "drift_response",
+    "lrt_statistic", "icc_reml", "icc_ci_lower", "icc_ci_upper", "sigma2_reml", "shrinkage_factor",
+    "response_class", "fit_status", "bias_shift_pct", "n_cells", "n_fov", "code_version",
+    "model_structure",
+)
+
+
+def library_size_layers(summary, intercepts):
+    """Layers whose random intercept is on the log scale of a library size, the only ones
+    with an end-to-end shift: response_class 'library_size' in the summary; on a summary
+    written before the layer classes, response_is_library_size (which does not recognise
+    the constant-sum layers); without a summary, the layers with a relative bias."""
+    if summary is not None and "response_class" in summary.columns:
+        return set(summary.loc[summary["response_class"] == "library_size", "layer"])
+    if summary is not None and "response_is_library_size" in summary.columns:
+        flag = summary["response_is_library_size"].astype(str).str.lower() == "true"
+        return set(summary.loc[flag, "layer"])
+    has_bias = intercepts.groupby("layer")["relative_bias"].apply(lambda v: v.notna().any())
+    return set(has_bias[has_bias].index)
 
 
 # ----------------------------------------------------------------------------
@@ -215,14 +249,22 @@ def collect_csv(run_folder, run_info, pattern, missing, suffix):
 
 def collect_fov_drift(summary, intercepts):
     """Per run and layer: drift of the per-FOV (field of view) random intercepts
-    along the acquisition order, in the three conventions the figures use (README)."""
+    along the acquisition order (README). The quantity of the paper is the slope of the
+    random intercept u_j on the FOV index and, on the library-size layers, the end-to-end
+    shift 100 (exp((n - 1) |slope|) - 1); the two relative-bias regressions are written beside it."""
     if intercepts is None:
         return None
+    ls_layers = library_size_layers(summary, intercepts)
     records = []
     for layer, sub in intercepts.groupby("layer", sort=True):
-        sub = sub.sort_values("fov")
         n = len(sub)
-        idx = np.arange(n, dtype=float)
+        # the FOV index: the column fov_index where the stage wrote one, else the rank of the identifier
+        if "fov_index" in sub.columns and sub["fov_index"].notna().all():
+            sub = sub.sort_values("fov_index")
+            idx = sub["fov_index"].astype(float).values
+        else:
+            sub = sub.sort_values("fov")
+            idx = np.arange(n, dtype=float)
         u = sub["random_intercept"].astype(float).values
         b = sub["relative_bias"].astype(float).values
         fov = sub["fov"].astype(float).values
@@ -230,36 +272,91 @@ def collect_fov_drift(summary, intercepts):
             "run": sub["run"].iloc[0], "dataset": sub["dataset"].iloc[0],
             "technology": sub["technology"].iloc[0], "layer": layer, "n_fovs": n,
         }
-        fit = linregress_or_nan(idx, u)                       # Figure 2K recipe (log space)
+        fit = linregress_or_nan(idx, u)                       # the drift test and Figure 2K: u_j on the FOV index
         rec["slope_intercept_vs_index"] = fit["slope"]
+        rec["se_intercept_vs_index"] = fit["se"]
         rec["r_intercept_vs_index"] = fit["r"]
         rec["p_intercept_vs_index"] = fit["p"]
-        rec["bias_shift_pct"] = (100.0 * (np.exp(abs(n * fit["slope"])) - 1.0)
-                                 if np.isfinite(fit["slope"]) else np.nan)
-        fit = linregress_or_nan(idx, b)                       # simulation and power analysis recipe
+        # the fitted difference between the last and the first FOV over the ranks 0 to n - 1,
+        # on the library-size class only (the pipeline's bias_shift_pct)
+        rec["bias_shift_pct"] = (100.0 * (np.exp(abs((n - 1) * fit["slope"])) - 1.0)
+                                 if np.isfinite(fit["slope"]) and layer in ls_layers else np.nan)
+        fit = linregress_or_nan(idx, b)                       # relative bias on the index (written beside the drift test)
         rec["slope_bias_vs_index"] = fit["slope"]
         rec["r_bias_vs_index"] = fit["r"]
         rec["p_bias_vs_index"] = fit["p"]
         rec["se_bias_vs_index"] = fit["se"]
         rec["total_degradation_index"] = fit["slope"] * (n - 1) if np.isfinite(fit["slope"]) else np.nan
-        fit = linregress_or_nan(fov, b)                       # Supplementary Figure 9 and Figure 5B recipe
+        fit = linregress_or_nan(fov, b)                       # relative bias on the identifier (written beside the drift test)
         rec["slope_bias_vs_fov"] = fit["slope"]
         rec["r_bias_vs_fov"] = fit["r"]
         rec["p_bias_vs_fov"] = fit["p"]
         rec["total_drift_fov"] = (fit["slope"] * (fov.max() - fov.min())
                                   if np.isfinite(fit["slope"]) else np.nan)
-        rec["sd_relative_bias"] = float(np.std(b))
+        rec["sd_relative_bias"] = float(np.std(b)) if np.isfinite(b).all() else np.nan
         rec["fov_min"] = fov.min()
         rec["fov_max"] = fov.max()
         records.append(rec)
     out = pd.DataFrame(records)
     if summary is not None:
-        keep = [c for c in ("layer", "delta_bic", "lrt_pvalue", "var_random_intercept_reml",
-                            "drift_slope", "drift_slope_se", "drift_pearson_r", "drift_pearson_p",
-                            "drift_axis", "drift_response") if c in summary.columns]
+        keep = [c for c in PIPELINE_COLUMNS if c in summary.columns]
         pipe = summary[keep].rename(columns={c: f"pipeline_{c}" for c in keep if c != "layer"})
-        out = out.merge(pipe, on="layer", how="left")
+        # how="outer": a layer the stage refused or that failed has a summary row (fit_status)
+        # and may have no intercepts; it is kept with its class and status
+        out = out.merge(pipe, on="layer", how="outer")
+        for col in ("run", "dataset", "technology"):
+            if out[col].isna().any() and pd.notna(intercepts[col].iloc[0]):
+                out[col] = out[col].fillna(intercepts[col].iloc[0])
     return out
+
+
+def add_drift_q(drift, exclude_runs, alpha=0.05):
+    """drift_q_bh: Benjamini-Hochberg q of the pipeline's drift p-value (raw counts, layer
+    none) across the slides of the benchmark, one test per slide. A run is outside the
+    family when it is listed in exclude_runs or when its model is nested (model_structure
+    'fov_in_<column>': the in-house TMA, tissue microarray, which is never part of the
+    benchmark). Written on the family rows and NaN elsewhere. Returns the table and the
+    description of the family for the manifest."""
+    drift = drift.copy()
+    drift["drift_q_bh"] = np.nan
+    if "pipeline_drift_pearson_p" not in drift.columns:
+        return drift, {"n": 0, "note": "no pipeline_drift_pearson_p column: no summary was read"}
+    fam = drift["layer"] == "none"
+    fam &= ~drift["run"].isin(exclude_runs)
+    if "pipeline_model_structure" in drift.columns:
+        fam &= ~drift["pipeline_model_structure"].astype(str).str.startswith("fov_in_")
+    fam &= drift["pipeline_drift_pearson_p"].notna()
+    info = {"n": int(fam.sum()), "p_column": "pipeline_drift_pearson_p", "alpha": alpha,
+            "excluded_runs": sorted(exclude_runs)}
+    if fam.sum():
+        drift.loc[fam, "drift_q_bh"] = sp_stats.false_discovery_control(
+            drift.loc[fam, "pipeline_drift_pearson_p"].to_numpy(dtype=float), method="bh")
+        info["runs"] = drift.loc[fam, "run"].tolist()
+        info["n_q_below_alpha"] = int((drift.loc[fam, "drift_q_bh"] < alpha).sum())
+        info["n_p_below_alpha"] = int((drift.loc[fam, "pipeline_drift_pearson_p"] < alpha).sum())
+        if "pipeline_drift_response" in drift.columns:
+            info["drift_response"] = sorted(drift.loc[fam, "pipeline_drift_response"].astype(str).unique())
+        # the same count from the aggregate's own regression of u_j on the FOV index: equal
+        # to the pipeline's when the stage regressed the random intercept
+        own = drift.loc[fam, "p_intercept_vs_index"].to_numpy(dtype=float)
+        if np.isfinite(own).all():
+            info["n_q_below_alpha_u_on_index"] = int(
+                (sp_stats.false_discovery_control(own, method="bh") < alpha).sum())
+    return drift, info
+
+
+def check_bias_shift(drift):
+    """The aggregate's end-to-end shift against the pipeline's on the rows that carry both."""
+    if "pipeline_bias_shift_pct" not in drift.columns:
+        return {"n_compared": 0, "note": "the summaries carry no bias_shift_pct"}
+    both = drift["bias_shift_pct"].notna() & drift["pipeline_bias_shift_pct"].notna()
+    a = drift.loc[both, "bias_shift_pct"].to_numpy(dtype=float)
+    b = drift.loc[both, "pipeline_bias_shift_pct"].to_numpy(dtype=float)
+    rel = np.abs(a - b) / np.maximum(np.abs(b), 1e-300)
+    return {"n_compared": int(both.sum()),
+            "max_relative_difference": float(rel.max()) if len(rel) else None,
+            "n_only_aggregate": int((drift["bias_shift_pct"].notna() & ~both).sum()),
+            "n_only_pipeline": int((drift["pipeline_bias_shift_pct"].notna() & ~both).sum())}
 
 
 def collect_hvg_benchmark(run_folder, run_info, missing):
@@ -479,8 +576,12 @@ def git_commit(path):
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__.split("Usage")[0].strip(),
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--output-root", required=True, help="BISTRO output root: one folder per run")
-    p.add_argument("--runs", required=True, help="datasets.csv (column run) or a text file, one run per line")
+    p.add_argument("--output-root", "--root", dest="output_root",
+                   default=os.environ.get("BISTRO_OUTPUT_ROOT", ""),
+                   help="BISTRO output root: one folder per run (default: BISTRO_OUTPUT_ROOT; required)")
+    p.add_argument("--runs", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "datasets.csv"),
+                   help="datasets.csv (column run) or a text file, one run per line (default: datasets.csv "
+                        "of this repository)")
     p.add_argument("--out", required=True, help="directory for the aggregated tables")
     p.add_argument("--tables", default="all",
                    help="comma separated table names, or 'all' (default) or 'light'; names: "
@@ -488,6 +589,9 @@ def parse_args():
     p.add_argument("--hvg-threshold", default="0.75",
                    help="HVG (highly variable gene) fraction of the annotation agreement matrices "
                         "the pipeline wrote (default 0.75)")
+    p.add_argument("--drift-family-exclude", action="append", default=None, metavar="RUN",
+                   help="run left out of the family of drift_q_bh (repeatable); default: the run "
+                        "named by BISTRO_TMA_RUN, when set. Runs with a nested model are always left out")
     return p.parse_args()
 
 
@@ -503,6 +607,8 @@ def main():
         unknown = [t for t in tables if t not in ALL_TABLES]
         if unknown:
             sys.exit(f"unknown table(s): {unknown}; known: {ALL_TABLES}")
+    if not args.output_root:
+        sys.exit("--output-root (or BISTRO_OUTPUT_ROOT) is required")
     if not os.path.exists(args.runs):
         sys.exit(f"{args.runs} not found")
     runs = read_run_list(args.runs)
@@ -510,6 +616,11 @@ def main():
         sys.exit(f"no run listed in {args.runs}")
     os.makedirs(args.out, exist_ok=True)
     log(f"{len(runs)} runs listed in {args.runs}; reading {args.output_root}")
+
+    exclude_runs = set(args.drift_family_exclude or [])
+    if args.drift_family_exclude is None and os.environ.get("BISTRO_TMA_RUN"):
+        exclude_runs.add(os.path.basename(os.environ["BISTRO_TMA_RUN"].rstrip("/")))
+    drift_family = bias_shift_check = None
 
     collected = {t: [] for t in tables}
     manifest_runs = {}
@@ -618,6 +729,11 @@ def main():
             continue
         else:
             df = pd.concat(frames, ignore_index=True)
+        if name == "fov_drift":
+            df, drift_family = add_drift_q(df, exclude_runs)
+            bias_shift_check = check_bias_shift(df)
+            log(f"fov_drift: drift_q_bh over {drift_family['n']} slides, "
+                f"{drift_family.get('n_q_below_alpha', 0)} below 0.05; bias shift check {bias_shift_check}")
         df.to_csv(os.path.join(args.out, f"{name}.csv"), index=False)
         written[name] = int(len(df))
         log(f"{name}: {len(df)} rows from {len(frames)} runs")
@@ -633,6 +749,8 @@ def main():
         "runs_found": [r for r, e in manifest_runs.items() if e["folder_present"]],
         "runs": manifest_runs,
         "tables": written,
+        "drift_family": drift_family,
+        "bias_shift_check": bias_shift_check,
     }
     with open(os.path.join(args.out, "aggregation_manifest.json"), "w") as fh:
         json.dump(manifest, fh, indent=2)
